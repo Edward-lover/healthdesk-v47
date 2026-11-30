@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b503a">
+  <meta name="description" content="Book and manage your school clinic appointments with Healthdesk.">
+  <title>Healthdesk | School Clinic</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" data-view="overview">
+        <img src="icon-192.png" srcset="icon-192.png 192w, icon-512.png 512w" sizes="40px" width="40" height="40" alt="">
+        <span>Healthdesk</span>
+      </a>
+      <nav aria-label="Main">
+        <button type="button" class="nav-button active" data-view="overview" aria-current="page">Home</button>
+        <button type="button" class="nav-button" data-view="appointments">My Appointments</button>
+        <button type="button" class="nav-button" data-view="administration" id="admin-nav" hidden>Administration</button>
+        <button type="button" id="account-button" class="secondary">Log In</button>
+        <button type="button" id="signup-button" class="primary">Sign Up</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p id="notice" class="notice" role="status" hidden></p>
+    <section id="overview" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">School Clinic</p>
+          <h1 id="overview-title">Welcome to<br>Healthdesk</h1>
+          <p>Book a visit and keep track of your school clinic appointments in one place.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true"><img src="icon-512.png" alt="" width="164" height="164"></div>
+      </div>
+      <div class="quick-actions">
+        <article class="action-card">
+          <span class="card-icon" aria-hidden="true">📅</span>
+          <h2>Book Appointment</h2>
+          <p>Schedule a visit to the school clinic.</p>
+          <button type="button" class="primary" data-add>Book Appointment</button>
+        </article>
+        <article class="action-card">
+          <span class="card-icon" aria-hidden="true">📋</span>
+          <h2>My Appointments</h2>
+          <p>View your clinic appointments.</p>
+          <button type="button" class="secondary" data-view="appointments">View Appointment</button>
+        </article>
+        <article class="action-card">
+          <span class="card-icon" aria-hidden="true">🏥</span>
+          <h2>Medical Records</h2>
+          <p>Your clinic records will appear here.</p>
+          <button type="button" class="secondary" data-view="records">View Medical Records</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="appointments" id="appointments" aria-labelledby="appointments-title" hidden>
+      <div class="section-heading">
+        <div><h1 id="appointments-title" tabindex="-1">My Appointments</h1><p>Review and manage your school clinic visits.</p></div>
+        <button type="button" class="primary" data-add>Book Appointment</button>
+      </div>
+      <div class="filter-row">
+        <label for="filter">Status</label>
+        <select id="filter"><option value="all">All appointments</option><option value="requested">Requested</option><option value="scheduled">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="rejected">Rejected</option></select>
+      </div>
+      <div class="appointment-list" id="appointment-list" aria-live="polite"></div>
+    </section>
+    <section class="appointments" id="records" aria-labelledby="records-title" hidden>
+      <div class="section-heading"><h1 id="records-title" tabindex="-1">Medical Records</h1></div>
+      <div class="appointment-list" id="records-list" aria-live="polite"></div>
+    </section>
+    <section class="appointments" id="administration" aria-labelledby="administration-title" hidden>
+      <div class="section-heading"><div><h1 id="administration-title" tabindex="-1">Administration</h1><p>School clinic appointment requests.</p></div></div>
+      <div class="appointment-list" id="admin-list" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Healthdesk · School Clinic</span>
+      <div><span id="mode-label" hidden></span><button type="button" id="connection-button" class="text-button">Appwrite Setup</button></div>
+    </div>
+  </footer>
+
+  <dialog id="appointment-dialog" aria-labelledby="appointment-dialog-title">
+    <form id="appointment-form">
+      <div class="dialog-heading"><h2 id="appointment-dialog-title">Book an Appointment</h2><button type="button" class="icon-button" data-close aria-label="Close">×</button></div>
+      <p id="appointment-description" class="dialog-description">Send your appointment request to the school clinic.</p>
+      <label>Appointment Type<select name="type" required><option value="">Select appointment type</option><option value="public">Public</option><option value="private">Private</option></select></label>
+      <div class="form-row"><label>Date<input name="date" type="date" required></label><label>Time<input name="time" type="time" required></label></div>
+      <p class="dialog-description">Appointment times are in Philippine time.</p>
+      <label>Reason<textarea name="reason" rows="4" maxlength="500" required></textarea></label>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary" type="submit" id="send-appointment">Send Appointment</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="connection-dialog" aria-labelledby="connection-title">
+    <form id="connection-form">
+      <div class="dialog-heading"><h2 id="connection-title">Appwrite Setup</h2><button type="button" class="icon-button" data-close aria-label="Close">×</button></div>
+      <p class="dialog-description">Enter the public settings for your Appwrite project to enable accounts and appointment storage.</p>
+      <label>API endpoint<input name="endpoint" type="url" required placeholder="https://your-region.cloud.appwrite.io/v1"></label>
+      <label>Project ID<input name="projectId" required></label>
+      <div class="form-row"><label>Database ID<input name="databaseId" required></label><label>Table ID<input name="tableId" required></label></div>
+      <label>Medical Records table ID (optional)<input name="recordsTableId"></label>
+      <label>Appointment Function ID<input name="functionId" placeholder="healthdesk-appointments"></label>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" id="demo-button" class="secondary">Use Demo</button><button class="primary" type="submit">Save Settings</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="auth-dialog" aria-labelledby="auth-title">
+    <form id="auth-form">
+      <div class="dialog-heading auth-heading">
+        <h2 id="auth-title">Welcome to HealthDesk</h2>
+        <div class="auth-heading-actions">
+          <button type="button" id="install-app" class="secondary install-button" aria-controls="install-help" aria-expanded="false">
+            <img src="icon-192.png" width="21" height="21" alt="">
+            Download App
+          </button>
+          <button type="button" class="icon-button" data-close aria-label="Close">×</button>
+        </div>
+      </div>
+      <p id="auth-description" class="dialog-description">School Clinic Appointment System</p>
+      <p id="install-help" class="notice install-help" role="status" hidden></p>
+      <fieldset id="auth-fields">
+        <div id="signup-fields" class="signup-fields" hidden>
+          <label>Full Name<input name="name" maxlength="128" autocomplete="name"></label>
+          <div class="form-row">
+            <label>Username<input name="username" pattern="[A-Za-z0-9_]{3,50}" maxlength="50" autocomplete="off"></label>
+            <label>Student ID<input name="studentId" maxlength="50" autocomplete="off"></label>
+          </div>
+        </div>
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+        <label id="confirm-password-label" hidden>Confirm Password<input name="confirmPassword" type="password" autocomplete="new-password" maxlength="256"></label>
+      </fieldset>
+      <p class="form-error" role="alert" hidden></p>
+      <button type="submit" class="primary" id="auth-submit">Login</button>
+      <div class="auth-links">
+        <p id="auth-toggle-row"><span id="auth-toggle-prompt">Don't have an account?</span> <button type="button" id="auth-toggle" class="text-button">Create an account</button></p>
+        <p><span id="admin-login-prompt">Clinic Administrator?</span> <button type="button" id="admin-login" class="text-button">Admin Login</button></p>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
