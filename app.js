@@ -31,7 +31,7 @@ const statuses = {
 
 const previewRequested = readStorage(demoModeKey) === true;
 const config = readStorage(connectionKey) ??
-  (!previewRequested && window.location.hostname === "healthdesk-v36.vercel.app" ? existingProject : null);
+  (!previewRequested && window.location.hostname === "healthdesk-v47.vercel.app" ? existingProject : null);
 const demo = !config && previewRequested;
 let account;
 let tables;
